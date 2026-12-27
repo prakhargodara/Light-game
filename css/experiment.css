@@ -1,0 +1,171 @@
+/* Look of prediction-experiment-main (its UnoCSS classes, written out). jsPsych's own stylesheet is not loaded. */
+
+:root {
+  font-family: helvetica, arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #101010;
+  background-color: #ffffff;
+  --primary: hsl(186, 85%, 48%);
+  --primary-500: hsl(186, 85%, 40%);
+  --primary-300: hsl(186, 85%, 60%);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* ---------- jsPsych layout: content in the middle of the window ---------- */
+
+.jspsych-display-element { display: flex; flex-direction: column; overflow-y: auto; }
+.jspsych-display-element:focus { outline: none; }
+.jspsych-content-wrapper { display: flex; margin: auto; flex: 1 1 100%; width: 100%; }
+.jspsych-content { margin: auto; padding: 10px; text-align: center; }
+
+/* ---------- type ---------- */
+
+h1, h2, h3, h4 { margin-top: 0; font-weight: bold; }
+h1 { font-size: 1.875rem; margin-bottom: 0.5em; }
+h2 { font-size: 1.5rem; margin-bottom: 0.4em; }
+h3 { font-size: 1.25rem; margin-bottom: 0.3em; }
+h4 { font-size: 1rem; margin-bottom: 0.2em; }
+p { margin: 0 0 0.5em; }
+a { color: #3b82f6; text-decoration: underline; text-decoration-thickness: 1px; }
+
+kbd {
+  display: inline-block;
+  padding: 4px 8px;
+  margin: 0 2px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #f9fafb;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* ---------- buttons ---------- */
+
+.btn, .jspsych-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--primary);
+  color: white;
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 28px;
+  cursor: pointer;
+  transition: transform 75ms, opacity 300ms;
+}
+.btn:hover, .jspsych-btn:hover { background: var(--primary-500); }
+.btn:active, .jspsych-btn:active { transform: translateY(0.4px) scale(0.98); }
+.btn:disabled, .jspsych-btn:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+.btn-red { background: #f87171; }
+.btn-red:hover { background: #ef4444; }
+.btn-blue { background: #60a5fa; }
+.btn-blue:hover { background: #3b82f6; }
+
+.jspsych-btn-group-flex { display: flex; justify-content: center; gap: 16px; margin-top: 16px; }
+
+/* ---------- the stage: the fixed area of the game and of the instructions ---------- */
+
+.stage { position: relative; width: 830px; height: 630px; overflow: hidden; text-align: left; }
+.stage.fade-in { animation: fade-in 1000ms both; }
+.stage.fade-out { animation: fade-out 1000ms both; }
+
+.bonus { position: absolute; left: 10px; top: 10px; font-size: 20px; line-height: 28px; font-weight: bold; }
+
+.machine { display: flex; justify-content: center; align-items: center; gap: 40px; height: 240px; margin-top: 120px; }
+
+.light {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 200px;
+  height: 200px;
+  background: #9ca3af;
+  transition: background-color 200ms;
+}
+.light.selected { background: #374151; }
+
+.lamp { width: 120px; height: 120px; border-radius: 50%; background: #6b7280; }
+.light.on .lamp { background: #fde047; box-shadow: 0 0 30px 10px rgba(253, 224, 71, 0.85); }
+
+.coin { position: absolute; width: 76px; height: 76px; opacity: 0; }
+.coin svg { display: block; }
+.light.coin-in .coin { animation: fade-in 130ms both; }
+.light.coin-out .coin { animation: fade-out-up 430ms both; }
+
+.screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 170px;
+  height: 170px;
+  border: 6px solid #4b5563;
+  border-radius: 12px;
+  background: #ffffff;
+}
+.screen svg { width: 130px; height: 130px; }
+
+/* text of the instructions, over the stage */
+.prompt {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 18px;
+  line-height: 28px;
+}
+.prompt .buttons { display: flex; justify-content: center; gap: 16px; margin-top: 8px; }
+.hint { margin: 8px 0; color: var(--primary-300); font-size: 16px; font-style: italic; animation: fade-in 500ms ease-in-out; }
+.green { color: #22c55e; font-weight: bold; }
+.arrow { position: absolute; left: 130px; top: 36px; width: 60px; height: 80px; color: #22c55e; overflow: visible; }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes fade-out-up { from { opacity: 1; } to { opacity: 0; transform: translate3d(0, -100%, 0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- pages around the game ---------- */
+
+.consent { max-width: 768px; padding: 0 16px; text-align: left; }
+.consent-text { height: 400px; padding: 24px; border: 2px solid #e5e7eb; overflow-y: auto; font-size: 14px; }
+.consent h4 { margin: 8px 0; font-size: 18px; font-weight: 600; }
+.consent .jspsych-btn-group-flex { justify-content: flex-start; margin-top: 0; }
+
+.page { width: 600px; }
+.page p { margin-bottom: 1em; }
+.gray { color: #4b5563; }
+
+.card { padding: 16px; border-radius: 8px; font-size: 18px; }
+.card-yellow { width: 540px; background: #fef08a; color: #ca8a04; }
+.card-yellow h3 { color: #a16207; }
+.card-gray { margin-top: 40px; background: #e5e7eb; color: #4b5563; font-size: 16px; }
+
+.survey { width: 600px; text-align: left; }
+.survey form { display: flex; flex-direction: column; gap: 16px; }
+.survey label { margin: 0 4px; }
+.survey textarea {
+  width: 580px;
+  padding: 4px 8px;
+  border: 2px solid #4b5563;
+  background: white;
+  font-family: inherit;
+  font-size: inherit;
+}
+.survey .jspsych-btn { align-self: flex-start; }
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  margin: 12px auto 0;
+  border-bottom: 2px solid #d1d5db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+.aborted { color: #9ca3af; font-style: italic; }

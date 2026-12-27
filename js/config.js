@@ -1,0 +1,62 @@
+// Every parameter of the experiment. The other files read them from here.
+const CONFIG = {
+  version: 'v1',              // saved with every row of the data; change it when the design changes
+
+  // ---- task space: the one of tasks.py ----
+  // A symbol is 0 (blue circle) or 1 (red triangle). The probability that the RIGHT light turns on depends on
+  // the cell of the last two symbols, written o_{t-1} o_t. A task is a partition of the four cells into sets of
+  // equal probability.
+  tasks: {                    // name -> label of the set of each cell 00, 01, 10, 11
+    merge:    [0, 0, 0, 0],   // one probability for all cells
+    recent:   [0, 1, 0, 1],   // by o_t
+    previous: [0, 0, 1, 1],   // by o_{t-1}
+    parity:   [0, 1, 1, 0],   // by o_t xor o_{t-1}
+    separate: [0, 1, 2, 3],   // one probability per cell
+  },
+  levels: {                   // P(right light), by the number of sets of the partition
+    1: [0.2, 0.8],
+    2: [0.2, 0.8],
+    4: [0.1, 11 / 30, 19 / 30, 0.9],
+  },
+
+  // ---- runs ----
+  // A participant does one run of every type, in random order. A run is two blocks of trials on one machine,
+  // with no break and no signal between them. The type says what changes at the second block:
+  //   representation   the task: another partition, with probabilities drawn anew
+  //   reward           the probabilities are reversed: the partition stays, every P(right) becomes 1 - P(right)
+  //   observation      how the symbols follow each other (pSwitch): the task and its probabilities stay
+  runTypes: ['representation', 'reward', 'observation'],
+  runTasks: {                 // the tasks a run of each type draws from; null = all tasks
+    representation: null,     // first and second block: two different tasks of this list
+    reward: null,
+    observation: null,
+  },
+  blockTrials: 50,            // trials per block
+  pSwitch: 0.5,               // P(symbol differs from the one before). 0.5: independent, fair symbols
+  pSwitchChanged: 0.75,       // the same, in the second block of the observation run
+
+  // ---- trial ----
+  keys: { left: 'f', right: 'j' },
+  timing: {                   // ms, as in prediction-experiment-main
+    selection: 0,             // choice shown alone
+    feedbackIn: 500,          // light on
+    feedbackOut: 400,         // light on, coin leaves
+    wait: 100,                // machine blank before the next symbol
+  },
+  centsPerPoint: 1,           // bonus for a correct prediction
+
+  // ---- page ----
+  title: 'Light Game',
+  minWidth: 850,              // smallest browser window, in px
+  minHeight: 650,
+  debugBlockTrials: 5,        // trials per block when the page is opened with ?debug
+
+  // ---- data and completion ----
+  dataPipeId: '',             // experiment ID from pipe.jspsych.org. Empty: nothing is uploaded, the last page
+                              // offers the data as a download
+  completionUrl: '',          // where the last button leads, e.g.
+                              // 'https://app.prolific.com/submissions/complete?cc=XXXXXXXX'. Empty: no button
+  contactEmail: '',           // shown when the upload fails
+}
+
+if (typeof module !== 'undefined') module.exports = CONFIG
