@@ -40,15 +40,26 @@ check('the probabilities of a block are its levels, equal exactly within the set
       && part.every((a, i) => part.every((b, j) => (a === b) === (block.cellP[i] === block.cellP[j])))
   })))
 
+check('no task comes in two runs of a session; a session has 4 different tasks',
+  sessions.every((s) => {
+    const perRun = s.runs.map(run => [...new Set(run.blocks.map(block => block.task))])
+    return new Set(perRun.flat()).size === perRun.flat().length && perRun.flat().length === 4
+  }))
+
 // ---- what changes at the second block ----
 check('representation: another task, the same pSwitch',
   ofType('representation').every(({ blocks: [a, b] }) => a.task !== b.task && a.pSwitch === CONFIG.pSwitch && b.pSwitch === CONFIG.pSwitch))
 check('reward: the same task and pSwitch, every P(right) becomes 1 - P(right)',
   ofType('reward').every(({ blocks: [a, b] }) => a.task === b.task && a.pSwitch === CONFIG.pSwitch && b.pSwitch === CONFIG.pSwitch
     && a.cellP.every((p, c) => Math.abs(b.cellP[c] - (1 - p)) < 1e-12 && b.cellP[c] !== p)))
-check('observation: the same task and probabilities, pSwitch changes',
+check('observation: the same task and probabilities, pSwitch becomes one of pSwitchChanged',
   ofType('observation').every(({ blocks: [a, b] }) => a.task === b.task && same(a.cellP, b.cellP)
-    && a.pSwitch === CONFIG.pSwitch && b.pSwitch === CONFIG.pSwitchChanged))
+    && a.pSwitch === CONFIG.pSwitch && CONFIG.pSwitchChanged.includes(b.pSwitch)))
+const changedTo = CONFIG.pSwitchChanged.map(p => ofType('observation').filter(run => run.blocks[1].pSwitch === p).length)
+check('observation: the values of pSwitchChanged are equally likely',
+  changedTo.every(k => near(k, N, 1 / CONFIG.pSwitchChanged.length)),
+  CONFIG.pSwitchChanged.map((p, i) => `${p}: ${fmt(changedTo[i] / N)}`).join(', '))
+check('every run starts with pSwitch', runs.every(run => run.blocks[0].pSwitch === CONFIG.pSwitch))
 
 // ---- trials ----
 check('cell = o_t + 2 o_{t-1}, the symbols chain, P(right) is that of the cell',

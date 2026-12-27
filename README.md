@@ -35,10 +35,12 @@ break and no signal between them. The type says what changes at the second block
 |---|---|---|
 | `representation` | a task, levels drawn at random | another task, levels drawn at random |
 | `reward` | a task, levels drawn at random | the same task, reversed: every P(right) becomes 1 - P(right) |
-| `observation` | a task, levels drawn at random; `p_switch = 0.5` | the same task and levels; `p_switch = 0.75` |
+| `observation` | a task, levels drawn at random; `p_switch = 0.5` | the same task and levels; `p_switch` is 0.25 or 0.75, at random |
 
 - **Tasks and levels** are those of `tasks.py`: `merge`, `recent`, `previous`, `parity`, `separate`; P(right) is
   0.2 or 0.8 for one or two sets of cells, and 0.1, 11/30, 19/30, 0.9 for four.
+- **No task comes twice in a session.** The three runs use four of the five tasks: two in the `representation`
+  run, one in each of the others.
 - **Symbols** follow a two-state Markov chain: the symbol differs from the one before with probability
   `p_switch`. At 0.5 the symbols are independent and fair, as in `tasks.py`. The chain runs on through a run.
 - **The first trial of a run** has no symbol before it. One is drawn (fair) and saved as `prev_obs`, but never
@@ -125,10 +127,10 @@ instead send every trial as it happens; it is not used here.
 
 Not discussed. Change them in `js/config.js` if they are wrong.
 
-- **`p_switch` is the probability that the symbol changes.** "Transition parameter 0.75" could also mean that the
-  symbol repeats with probability 0.75; that is `pSwitchChanged: 0.25`.
-- **The tasks of a run are drawn at random from all five** (`runTasks`), independently for each participant and
-  run. A `representation` run draws an ordered pair of different tasks (20 pairs).
+- **`p_switch` is the probability that the symbol changes.** At 0.25 the symbol mostly repeats, at 0.75 it mostly
+  alternates. Every run starts at 0.5; only the second block of the `observation` run has another value.
+- **The tasks are drawn at random from all five** (`runTasks`), independently for each participant, without a
+  repeat within a session. A `representation` run gets an ordered pair of different tasks (20 pairs).
 - **A run is presented as a new machine.** The participant is told that there are 3 machines of 100 rounds, and
   that the next machine is a new one. The change between the blocks of a run is not announced.
 - **The chosen side turns dark gray**, not blue as in `prediction-experiment-main`, because blue is the colour of

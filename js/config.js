@@ -1,6 +1,6 @@
 // Every parameter of the experiment. The other files read them from here.
 const CONFIG = {
-  version: 'v1',              // saved with every row of the data; change it when the design changes
+  version: 'v2',              // saved with every row of the data; change it when the design changes
 
   // ---- task space: the one of tasks.py ----
   // A symbol is 0 (blue circle) or 1 (red triangle). The probability that the RIGHT light turns on depends on
@@ -24,16 +24,18 @@ const CONFIG = {
   // with no break and no signal between them. The type says what changes at the second block:
   //   representation   the task: another partition, with probabilities drawn anew
   //   reward           the probabilities are reversed: the partition stays, every P(right) becomes 1 - P(right)
-  //   observation      how the symbols follow each other (pSwitch): the task and its probabilities stay
+  //   observation      how the symbols follow each other (pSwitch becomes one of pSwitchChanged, drawn at
+  //                    random): the task and its probabilities stay
   runTypes: ['representation', 'reward', 'observation'],
-  runTasks: {                 // the tasks a run of each type draws from; null = all tasks
+  runTasks: {                 // the tasks a run of each type draws from; null = all tasks.
+                              // No task comes twice in a session: the three runs use four different tasks
     representation: null,     // first and second block: two different tasks of this list
     reward: null,
     observation: null,
   },
   blockTrials: 50,            // trials per block
   pSwitch: 0.5,               // P(symbol differs from the one before). 0.5: independent, fair symbols
-  pSwitchChanged: 0.75,       // the same, in the second block of the observation run
+  pSwitchChanged: [0.25, 0.75],   // the same, in the second block of the observation run: one of these
 
   // ---- trial ----
   keys: { left: 'f', right: 'j' },

@@ -50,27 +50,40 @@ const makeBlock = (task, levels, pSwitch, config) => ({
   cellP: config.tasks[task].map(k => levels[k]),   // P(right light) of the cells 00, 01, 10, 11
 })
 
-const makeBlocks = (type, config, rng) => {
-  const names = config.runTasks[type] ?? Object.keys(config.tasks)
+// The tasks of every run of a session: two for a representation run, one for the others. No task comes twice
+// in a session. Sessions are drawn until one has no repeat, so all such sessions are equally likely.
+const drawTasks = (order, config, rng) => {
+  for (let attempt = 0; attempt < 10000; attempt += 1) {
+    const tasks = order.map((type) => {
+      const names = config.runTasks[type] ?? Object.keys(config.tasks)
+      return type === 'representation' ? shuffled(names, rng).slice(0, 2) : [names[Math.floor(rng() * names.length)]]
+    })
+    if (new Set(tasks.flat()).size === tasks.flat().length) return tasks
+  }
+  throw new Error('runTasks: too few tasks for a session without a repeated task')
+}
+
+const makeBlocks = (type, tasks, config, rng) => {
   const draw = task => drawLevels(config.tasks[task], config, rng)
   if (type === 'representation') {
-    const [a, b] = shuffled(names, rng)
+    const [a, b] = tasks
     return [makeBlock(a, draw(a), config.pSwitch, config), makeBlock(b, draw(b), config.pSwitch, config)]
   }
-  const task = names[Math.floor(rng() * names.length)]
+  const [task] = tasks
   const levels = draw(task)
   if (type === 'reward') {
     const reversed = reverseLevels(levels, config.tasks[task], config)
     return [makeBlock(task, levels, config.pSwitch, config), makeBlock(task, reversed, config.pSwitch, config)]
   }
   if (type === 'observation') {
-    return [makeBlock(task, levels, config.pSwitch, config), makeBlock(task, levels, config.pSwitchChanged, config)]
+    const changed = config.pSwitchChanged[Math.floor(rng() * config.pSwitchChanged.length)]
+    return [makeBlock(task, levels, config.pSwitch, config), makeBlock(task, levels, changed, config)]
   }
   throw new Error(`unknown run type ${type}`)
 }
 
-const makeRun = (type, config, rng) => {
-  const blocks = makeBlocks(type, config, rng)
+const makeRun = (type, tasks, config, rng) => {
+  const blocks = makeBlocks(type, tasks, config, rng)
   // the symbol before the first trial is never shown: the first light of a run cannot be predicted
   let prev = rng() < 0.5 ? 1 : 0
   const trials = blocks.flatMap((block, b) => Array.from({ length: config.blockTrials }, (_, i) => {
@@ -93,6 +106,9 @@ const checkConfig = (config) => {
     if (new Set(config.levels[n]).size !== config.levels[n].length) throw new Error(`levels[${n}] must hold different probabilities`)
     if (config.levels[n].includes(0.5)) throw new Error(`levels[${n}]: 0.5 does not change in the reward run`)
   })
+  if (!Array.isArray(config.pSwitchChanged) || !config.pSwitchChanged.length || config.pSwitchChanged.includes(config.pSwitch)) {
+    throw new Error('pSwitchChanged must list values other than pSwitch')
+  }
   config.runTypes.forEach((type) => {
     const names = config.runTasks[type] ?? Object.keys(config.tasks)
     const unknown = names.filter(name => !(name in config.tasks))
@@ -105,7 +121,8 @@ const makeSession = (seed, config) => {
   checkConfig(config)
   const rng = makeRng(seed)
   const order = shuffled(config.runTypes, rng)
-  return { seed, order, runs: order.map(type => makeRun(type, config, rng)) }
+  const tasks = drawTasks(order, config, rng)
+  return { seed, order, runs: order.map((type, r) => makeRun(type, tasks[r], config, rng)) }
 }
 
 if (typeof module !== 'undefined') module.exports = { makeRng, makeSession }
