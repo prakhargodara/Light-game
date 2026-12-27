@@ -52,11 +52,11 @@ const CONFIG = {
   debugBlockTrials: 5,        // trials per block when the page is opened with ?debug
 
   // ---- data and completion ----
-  dataPipeId: '',             // experiment ID from pipe.jspsych.org. Empty: nothing is uploaded, the last page
+  dataPipeId: 'qtbUbjCiWDzn', // experiment ID from pipe.jspsych.org. Empty: nothing is uploaded, the last page
                               // offers the data as a download
   completionUrl: '',          // where the last button leads, e.g.
                               // 'https://app.prolific.com/submissions/complete?cc=XXXXXXXX'. Empty: no button
-  contactEmail: '',           // shown when the upload fails
+  contactEmail: 'prakhargodara@gmail.com',   // in the consent form, and shown when the upload fails
 }
 
 if (typeof module !== 'undefined') module.exports = CONFIG

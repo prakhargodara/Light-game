@@ -58,7 +58,7 @@ survey, upload, last page.
 | file | content |
 |---|---|
 | `js/config.js` | every parameter: tasks, levels, run types, block length, `pSwitch`, timing, keys, data server |
-| `js/consent.js` | the consent text. **It is a placeholder.** |
+| `js/consent.js` | the consent text: the form of `prediction-experiment-main`, adapted to an informal pilot |
 | `js/tasks.js` | `makeSession(seed, config)`: all trials of a participant |
 | `js/plugin-machine.js` | the jsPsych plugin: one round of the machine, or a page of instructions over it |
 | `js/experiment.js` | the timeline, the data that is saved, the upload |
@@ -99,8 +99,9 @@ One csv per participant, one row per page or round. The rounds of the task are t
 
 ## Before collecting data
 
-1. Put the approved consent form in `js/consent.js`.
-2. Set `dataPipeId`, `completionUrl` and `contactEmail` in `js/config.js` (see below).
+1. For a study with recruited or paid participants, put the consent form approved for it in `js/consent.js`.
+   The present one is for an informal pilot.
+2. Set `completionUrl` in `js/config.js` if participants come from Prolific (see below).
 3. Check the open choices below.
 
 ## Hosting, for free

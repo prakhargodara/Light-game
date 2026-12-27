@@ -305,9 +305,11 @@ const save = async (attempt = 1) => {
     await upload(attempt)
   } catch (error) {
     console.error(error)
+    const reason = debug ? `<p class="gray">Debug: ${error.message}</p>` : ''
     if (attempt < 3) {
       show(`
         <p>Your data has not been saved yet. Please try again.</p>
+        ${reason}
         <button class="btn btn-blue" id="retry">Try saving again</button>`)
     } else {
       show(`
