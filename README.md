@@ -37,9 +37,9 @@ break and no signal between them. The type says what changes at the second block
 | `reward` | a task, levels drawn at random | the same task, reversed: every P(right) becomes 1 - P(right) |
 | `observation` | a task, levels drawn at random; `p_switch = 0.5` | the same task and levels; `p_switch` is 0.25 or 0.75, at random |
 
-- **Tasks and levels** are those of `tasks.py`: `merge`, `recent`, `previous`, `parity`, `separate`; P(right) is
-  0.2 or 0.8 for one or two sets of cells, and 0.1, 11/30, 19/30, 0.9 for four.
-- **No task comes twice in a session.** The three runs use four of the five tasks: two in the `representation`
+- **Tasks and levels** are those of `tasks.py`, without `separate`: `merge`, `recent`, `previous`, `parity`;
+  P(right) is 0.2 or 0.8 for the one or two sets of cells. Every task has two variants: which set gets 0.8.
+- **No task comes twice in a session.** The three runs use all four tasks, each once: two in the `representation`
   run, one in each of the others.
 - **Symbols** follow a two-state Markov chain: the symbol differs from the one before with probability
   `p_switch`. At 0.5 the symbols are independent and fair, as in `tasks.py`. The chain runs on through a run.
@@ -134,8 +134,8 @@ Not discussed. Change them in `js/config.js` if they are wrong.
 
 - **`p_switch` is the probability that the symbol changes.** At 0.25 the symbol mostly repeats, at 0.75 it mostly
   alternates. Every run starts at 0.5; only the second block of the `observation` run has another value.
-- **The tasks are drawn at random from all five** (`runTasks`), independently for each participant, without a
-  repeat within a session. A `representation` run gets an ordered pair of different tasks (20 pairs).
+- **The tasks are drawn at random from all four** (`runTasks`), independently for each participant, without a
+  repeat within a session. A `representation` run gets an ordered pair of different tasks (12 pairs).
 - **A run is presented as a new machine.** The participant is told that there are 3 machines of 100 rounds, and
   that the next machine is a new one. The change between the blocks of a run is not announced.
 - **The chosen side turns dark gray**, not blue as in `prediction-experiment-main`, because blue is the colour of

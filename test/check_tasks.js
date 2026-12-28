@@ -12,6 +12,13 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 // |observed - expected| within 4 standard errors of a proportion
 const near = (k, n, p) => Math.abs(k / n - p) < 4 * Math.sqrt(p * (1 - p) / n) + 1e-12
 const fmt = x => x.toFixed(4)
+// the same for a frequency over trials that are not independent (a block has its own probabilities, a symbol
+// follows the one before): the unit is the session, and the standard error is that of the means of the sessions
+const nearMean = (xs, expected) => {
+  const mean = xs.reduce((a, b) => a + b, 0) / xs.length
+  const sd = Math.sqrt(xs.reduce((a, b) => a + (b - mean) ** 2, 0) / (xs.length - 1))
+  return [Math.abs(mean - expected) < 4 * sd / Math.sqrt(xs.length), `${fmt(mean)}, standard error ${fmt(sd / Math.sqrt(xs.length))} over ${xs.length} sessions`]
+}
 
 check('the same seed gives the same session', same(makeSession(5, CONFIG), makeSession(5, CONFIG)))
 check('another seed gives another session', !same(makeSession(5, CONFIG), makeSession(6, CONFIG)))
@@ -45,6 +52,7 @@ check('no task comes in two runs of a session; a session has 4 different tasks',
     const perRun = s.runs.map(run => [...new Set(run.blocks.map(block => block.task))])
     return new Set(perRun.flat()).size === perRun.flat().length && perRun.flat().length === 4
   }))
+check('the tasks are merge, recent, previous and parity', names.join(' ') === 'merge recent previous parity')
 
 // ---- what changes at the second block ----
 check('representation: another task, the same pSwitch',
@@ -89,24 +97,26 @@ const count = (table, key, hit) => {
   table[key][0] += hit ? 1 : 0
   table[key][1] += 1
 }
-const before = {}, symbol = {}, switches = {}, lights = {}, side = {}
+const before = {}, switches = {}, lights = {}
 runs.forEach(run => run.trials.forEach((t, i) => {
   if (i === 0) count(before, 'all', t.prevObs === 1)
-  count(symbol, 'all', t.obs === 1)
   count(switches, run.blocks[t.block].pSwitch, t.obs !== t.prevObs)
   count(lights, t.pRight, t.light === 1)
-  count(side, 'all', t.light === 1)
 }))
+const perSession = value => sessions.map((s) => {
+  const trials = s.runs.flatMap(run => run.trials)
+  return trials.reduce((a, t) => a + t[value], 0) / trials.length
+})
 const report = (name, table, expected) => Object.keys(table).sort().forEach((key) => {
   const [k, n] = table[key]
   const p = expected ?? Number(key)
   check(expected === undefined ? `${name} = ${fmt(p)}` : name, near(k, n, p), `${fmt(k / n)} of ${n} trials`)
 })
 report('the symbol before the first trial is fair', before, 0.5)
-report('both symbols are equally frequent', symbol, 0.5)
+check('both symbols are equally frequent', ...nearMean(perSession('obs'), 0.5))
 report('P(symbol differs from the one before)', switches)
 report('P(right light)', lights)
-report('both lights are equally frequent', side, 0.5)
+check('both lights are equally frequent', ...nearMean(perSession('light'), 0.5))
 
 console.log(failed ? `${failed} checks FAILED` : 'all checks passed')
 process.exit(failed ? 1 : 0)

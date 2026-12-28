@@ -1,8 +1,8 @@
 // Every parameter of the experiment. The other files read them from here.
 const CONFIG = {
-  version: 'v5',              // saved with every row of the data; change it when the design changes
+  version: 'v6',              // saved with every row of the data; change it when the design changes
 
-  // ---- task space: the one of tasks.py ----
+  // ---- task space: the one of tasks.py, without its task `separate` (one probability per cell) ----
   // A symbol is 0 (blue circle) or 1 (red triangle). The probability that the RIGHT light turns on depends on
   // the cell of the last two symbols, written o_{t-1} o_t. A task is a partition of the four cells into sets of
   // equal probability.
@@ -11,12 +11,10 @@ const CONFIG = {
     recent:   [0, 1, 0, 1],   // by o_t
     previous: [0, 0, 1, 1],   // by o_{t-1}
     parity:   [0, 1, 1, 0],   // by o_t xor o_{t-1}
-    separate: [0, 1, 2, 3],   // one probability per cell
   },
   levels: {                   // P(right light), by the number of sets of the partition
     1: [0.2, 0.8],
     2: [0.2, 0.8],
-    4: [0.1, 11 / 30, 19 / 30, 0.9],
   },
 
   // ---- runs ----
@@ -28,7 +26,7 @@ const CONFIG = {
   //                    random): the task and its probabilities stay
   runTypes: ['representation', 'reward', 'observation'],
   runTasks: {                 // the tasks a run of each type draws from; null = all tasks.
-                              // No task comes twice in a session: the three runs use four different tasks
+                              // No task comes twice in a session: the three runs use all four tasks, each once
     representation: null,     // first and second block: two different tasks of this list
     reward: null,
     observation: null,
