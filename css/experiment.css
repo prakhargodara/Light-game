@@ -74,7 +74,8 @@ kbd {
 
 .bonus { position: absolute; left: 10px; top: 10px; font-size: 20px; line-height: 28px; font-weight: bold; }
 
-.machine { display: flex; justify-content: center; align-items: center; height: 240px; margin-top: 130px; }
+.machine { display: flex; flex-direction: column; align-items: center; margin-top: 150px; }
+.modules { display: flex; justify-content: center; align-items: center; gap: 40px; }
 
 .light {
   position: relative;
@@ -108,14 +109,18 @@ kbd {
 }
 .screen svg { width: 130px; height: 130px; }
 
-/* the wires from the screen to the lights. The signal (--signal: its duration) fills a wire from the screen outwards */
-.wire { position: relative; width: 60px; height: 14px; background: #4b5563; }
-.wire > div { position: absolute; inset: 3px 0; background: #fde047; transform: scaleX(0); }
-.wire[data-side="left"] > div { transform-origin: right; }
-.wire[data-side="right"] > div { transform-origin: left; }
-.wire.signal > div { transform: scaleX(1); transition: transform var(--signal, 300ms) linear; }
-.screen.signal { border-color: #eab308; }
-.screen.signal svg { animation: pulse var(--signal, 300ms) ease-out both; }
+/* the base: the screen and the lights are plugged into it. The signal (--signal: its duration) turns the gears by
+   one tooth and fills a wire from the gears to a light */
+.base { display: block; width: 650px; height: 110px; overflow: visible; }
+.base .panel { fill: #e5e7eb; stroke: #4b5563; stroke-width: 4; }
+.base .wire { fill: none; stroke: #4b5563; stroke-width: 12; }
+.base .signal-wire { fill: none; stroke: #fde047; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.base .signal-wire.signal { stroke-dashoffset: 0; transition: stroke-dashoffset var(--signal, 300ms) linear; }
+.base .gearbox { fill: #4b5563; }
+.base .gear { fill: #d1d5db; transform-box: fill-box; transform-origin: center; }
+.base .gear circle { fill: #4b5563; }
+.machine.signal .gear-a { animation: turn-a var(--signal, 300ms) ease-in-out both; }
+.machine.signal .gear-b { animation: turn-b var(--signal, 300ms) ease-in-out both; }
 
 /* text of the instructions, over the stage */
 .prompt {
@@ -139,7 +144,8 @@ kbd {
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes fade-out-up { from { opacity: 1; } to { opacity: 0; transform: translate3d(0, -100%, 0); } }
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes pulse { 40% { transform: scale(1.12); } }
+@keyframes turn-a { to { transform: rotate(30deg); } }    /* one tooth of 12 */
+@keyframes turn-b { to { transform: rotate(-45deg); } }   /* one tooth of 8 */
 
 /* ---------- pages around the game ---------- */
 

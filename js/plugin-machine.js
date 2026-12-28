@@ -1,8 +1,9 @@
-// jsPsych plugin for the machine: a screen that shows a symbol, wired to a left and a right light.
+// jsPsych plugin for the machine: a screen that shows a symbol, and a left and a right light, all three plugged
+// into one base that holds the mechanism (two gears).
 //
 //   mode 'round'   The machine shows `symbol`. The participant predicts a light with a key. The chosen side
-//                  darkens, a signal runs from the screen along the wire to the light `light`, that light
-//                  turns on, and a correct prediction earns a coin.
+//                  darkens, the gears turn and a signal runs from them along the wire to the light `light`,
+//                  that light turns on, and a correct prediction earns a coin. Nothing runs from the symbol.
 //   mode 'page'    Text (`prompt`) over the idle machine. It ends with a button, with the space bar, or by
 //                  itself after `duration`.
 //
@@ -73,10 +74,34 @@ var jsPsychMachine = (function (jspsych) {
   </svg>`
 
   const light = side => `<div class="light" data-side="${side}"><div class="lamp"></div><div class="coin">${COIN}</div></div>`
-  const wire = side => `<div class="wire" data-side="${side}"><div></div></div>`
+  // a gear around (0, 0), tooth `phase` of a tooth to the right. A turn by one tooth leaves it looking the same.
+  const gear = (teeth, pitchRadius, phase) => {
+    const step = 2 * Math.PI / teeth
+    const height = 2 * pitchRadius / teeth
+    const point = (r, a) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`
+    const outline = Array.from({ length: teeth }, (_, i) => {
+      const a = (i + phase) * step
+      return [[-0.31, -1.15], [-0.14, 1], [0.14, 1], [0.31, -1.15]].map(([da, dr]) => point(pitchRadius + dr * height, a + da * step))
+    }).flat()
+    return `<path d="M ${outline.join(' L ')} Z" />`
+  }
+  // the base, under the row of 650 px: wires up to the screen and the lights, and the gears in the middle
+  const WIRES = { left: 'M 277 70 H 114 Q 100 70 100 56 V 0', right: 'M 373 70 H 536 Q 550 70 550 56 V 0' }
+  const BASE = `<svg class="base" viewBox="0 0 650 110">
+    <rect class="panel" x="2" y="30" width="646" height="78" rx="14" />
+    <path class="wire" d="M 325 -15 V 40" />
+    ${Object.entries(WIRES).map(([side, d]) => `<path class="wire" d="${d}" />
+    <path class="signal-wire" data-side="${side}" d="${d}" pathLength="1" />`).join('')}
+    <rect class="gearbox" x="277" y="36" width="96" height="68" rx="10" />
+    <g transform="translate(312 70)"><g class="gear gear-a">${gear(12, 19.5, 0)}<circle r="6" /></g></g>
+    <g transform="translate(344.5 70)"><g class="gear gear-b">${gear(8, 13, 0.5)}<circle r="4.5" /></g></g>
+  </svg>`
   const machine = () => `
     <div class="bonus">Bonus: <span>${bonus.dollars}</span></div>
-    <div class="machine">${light('left')}${wire('left')}<div class="screen"></div>${wire('right')}${light('right')}</div>`
+    <div class="machine">
+      <div class="modules">${light('left')}<div class="screen"></div>${light('right')}</div>
+      ${BASE}
+    </div>`
 
   class MachinePlugin {
     constructor(jsPsych) {
@@ -112,11 +137,11 @@ var jsPsychMachine = (function (jspsych) {
           side(choice).classList.add('selected')
           await sleep(timing.selection)
 
-          // the signal: the symbol pulses, and the wire fills from the screen to the light that will turn on
+          // the signal: the gears turn by one tooth, and the wire fills from them to the light that will turn on
           const signal = timing.signal ?? 0
           el.querySelector('.machine').style.setProperty('--signal', `${signal}ms`)
-          el.querySelector('.screen').classList.add('signal')
-          el.querySelector(`.wire[data-side="${lit}"]`).classList.add('signal')
+          el.querySelector('.machine').classList.add('signal')
+          el.querySelector(`.signal-wire[data-side="${lit}"]`).classList.add('signal')
           await sleep(signal)
 
           if (correct) {

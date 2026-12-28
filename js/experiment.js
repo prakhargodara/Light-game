@@ -137,7 +137,7 @@ const instructions = [
     on_start: () => { if (!debug) window.addEventListener('beforeunload', warnOnLeave) },
   }),
   practice(
-    `This machine shows a symbol on its screen, then turns on one of its lights.<br>
+    `This machine shows a symbol, then turns on one of its lights.<br>
      Guess which light: left ${key('left')} or right ${key('right')}`,
     practiceSymbols[0], 'correct',
   ),
