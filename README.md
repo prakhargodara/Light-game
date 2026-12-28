@@ -48,9 +48,10 @@ break and no signal between them. The type says what changes at the second block
 - **Runs are separated** by a page: "Machine 1 of 3 is done! ... The next machine is a new one."
 - **The machine**: the screen and the two lights are plugged into one base, which holds the mechanism (two
   gears). Wires run from the gears to the lights, and from the screen into the gears.
-- **A trial**: the symbol appears and stays; the key press darkens the chosen side; for 300 ms the gears turn by
-  one tooth and a signal runs from them along a wire to the light that will turn on; the light is on for 900 ms
-  (a correct prediction shows a coin, which leaves in the last 400 ms); the machine is blank for 100 ms.
+- **A trial**: the symbol appears and stays; the key press darkens the chosen side; for 500 ms the gears turn
+  (a third of a turn of the large one), and in the second half of it a signal runs from them along a wire to the
+  light that will turn on; the light is on for 900 ms (a correct prediction shows a coin, which leaves in the
+  last 400 ms); the machine is blank for 100 ms.
 - **Instructions**: two practice rounds in which the light follows the choice (the first correct, the second
   wrong), one with each symbol. The coin of the first one counts: the bonus is 1 cent plus 1 cent per correct
   prediction. The participant is then told that "the symbols can give you clues about which light will turn on",
@@ -139,7 +140,7 @@ Not discussed. Change them in `js/config.js` if they are wrong.
   that the next machine is a new one. The change between the blocks of a run is not announced.
 - **The chosen side turns dark gray**, not blue as in `prediction-experiment-main`, because blue is the colour of
   a symbol.
-- **Timing** is that of `prediction-experiment-main` (500 + 400 + 100 ms), after the 300 ms of the signal.
+- **Timing** is that of `prediction-experiment-main` (500 + 400 + 100 ms), after the 500 ms of the signal.
 - **The signal starts at the gears, not at the symbol.** The screen is wired into the same mechanism as the
   lights, but nothing moves from the symbol to the light: the picture says that the symbols and the lights
   belong to one mechanism, without saying that the symbol of this round is what turns the light on. The gears
