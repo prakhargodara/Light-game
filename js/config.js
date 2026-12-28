@@ -1,6 +1,6 @@
 // Every parameter of the experiment. The other files read them from here.
 const CONFIG = {
-  version: 'v2',              // saved with every row of the data; change it when the design changes
+  version: 'v3',              // saved with every row of the data; change it when the design changes
 
   // ---- task space: the one of tasks.py ----
   // A symbol is 0 (blue circle) or 1 (red triangle). The probability that the RIGHT light turns on depends on
@@ -39,8 +39,9 @@ const CONFIG = {
 
   // ---- trial ----
   keys: { left: 'f', right: 'j' },
-  timing: {                   // ms, as in prediction-experiment-main
+  timing: {                   // ms, as in prediction-experiment-main, plus the signal
     selection: 0,             // choice shown alone
+    signal: 300,              // the signal runs from the screen to the light that will turn on
     feedbackIn: 500,          // light on
     feedbackOut: 400,         // light on, coin leaves
     wait: 100,                // machine blank before the next symbol

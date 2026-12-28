@@ -122,7 +122,7 @@ const practice = (prompt, symbol, forced) => ({
   symbol,
   forced,
   keys: config.keys,
-  timing: { ...config.timing, feedbackIn: 1000 },
+  timing: { ...config.timing, signal: 2 * config.timing.signal, feedbackIn: 1000 },   // slower, to be seen
   data: { phase: 'instructions' },
 })
 
@@ -137,7 +137,7 @@ const instructions = [
     on_start: () => { if (!debug) window.addEventListener('beforeunload', warnOnLeave) },
   }),
   practice(
-    `This machine shows a symbol, then turns on one of its lights.<br>
+    `This machine shows a symbol on its screen, then turns on one of its lights.<br>
      Guess which light: left ${key('left')} or right ${key('right')}`,
     practiceSymbols[0], 'correct',
   ),
@@ -146,8 +146,14 @@ const instructions = [
   practice(`Try again! (${key('left')} or ${key('right')})`, practiceSymbols[1], 'incorrect'),
   page('Dang, wrong light...', { delay: 1000 }),
   page(
+    `But you don't have to guess blindly:<br>
+     the symbols can give you <span class="green">clues</span> about which light will turn on.`,
+    { delay: 2000 },
+  ),
+  page(
     `That's it! On each round, the machine shows a symbol and then turns on one of its lights.
-     If you guess which light it is, you get ${pointValue}!
+     The symbols can give you clues about which light it will be.
+     If you guess the light, you get ${pointValue}!
      <br><br>
      You will play on ${nRuns} machines, for ${runTrials} rounds each. Good luck!`,
     { machine: false, buttons: ['Continue'], delay: 3000, width: 480 },

@@ -1,7 +1,8 @@
-// jsPsych plugin for the machine: a screen that shows a symbol, between a left and a right light.
+// jsPsych plugin for the machine: a screen that shows a symbol, wired to a left and a right light.
 //
 //   mode 'round'   The machine shows `symbol`. The participant predicts a light with a key. The chosen side
-//                  darkens, the light `light` turns on, and a correct prediction earns a coin.
+//                  darkens, a signal runs from the screen along the wire to the light `light`, that light
+//                  turns on, and a correct prediction earns a coin.
 //   mode 'page'    Text (`prompt`) over the idle machine. It ends with a button, with the space bar, or by
 //                  itself after `duration`.
 //
@@ -23,7 +24,7 @@ var jsPsychMachine = (function (jspsych) {
       light: { type: P.STRING, default: null },          // 'left' or 'right'
       forced: { type: P.STRING, default: null },         // 'correct' or 'incorrect': the light follows the choice
       keys: { type: P.OBJECT, default: { left: 'f', right: 'j' } },
-      timing: { type: P.OBJECT, default: { selection: 0, feedbackIn: 500, feedbackOut: 400, wait: 100 } },  // ms
+      timing: { type: P.OBJECT, default: { selection: 0, signal: 300, feedbackIn: 500, feedbackOut: 400, wait: 100 } },  // ms
       // page
       machine: { type: P.BOOL, default: true },          // show the machine and the bonus
       buttons: { type: P.STRING, array: true, default: [] },   // without buttons, the space bar continues
@@ -72,9 +73,10 @@ var jsPsychMachine = (function (jspsych) {
   </svg>`
 
   const light = side => `<div class="light" data-side="${side}"><div class="lamp"></div><div class="coin">${COIN}</div></div>`
+  const wire = side => `<div class="wire" data-side="${side}"><div></div></div>`
   const machine = () => `
     <div class="bonus">Bonus: <span>${bonus.dollars}</span></div>
-    <div class="machine">${light('left')}<div class="screen"></div>${light('right')}</div>`
+    <div class="machine">${light('left')}${wire('left')}<div class="screen"></div>${wire('right')}${light('right')}</div>`
 
   class MachinePlugin {
     constructor(jsPsych) {
@@ -110,6 +112,13 @@ var jsPsychMachine = (function (jspsych) {
           side(choice).classList.add('selected')
           await sleep(timing.selection)
 
+          // the signal: the symbol pulses, and the wire fills from the screen to the light that will turn on
+          const signal = timing.signal ?? 0
+          el.querySelector('.machine').style.setProperty('--signal', `${signal}ms`)
+          el.querySelector('.screen').classList.add('signal')
+          el.querySelector(`.wire[data-side="${lit}"]`).classList.add('signal')
+          await sleep(signal)
+
           if (correct) {
             bonus.points += 1
             el.querySelector('.bonus span').textContent = bonus.dollars
@@ -121,6 +130,7 @@ var jsPsychMachine = (function (jspsych) {
           await sleep(timing.feedbackOut)
 
           el.querySelectorAll('.light').forEach((x) => { x.className = 'light' })
+          el.querySelectorAll('.signal').forEach((x) => { x.classList.remove('signal') })
           el.querySelector('.screen').innerHTML = ''
           await sleep(timing.wait)
 

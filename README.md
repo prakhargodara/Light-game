@@ -46,11 +46,14 @@ break and no signal between them. The type says what changes at the second block
 - **The first trial of a run** has no symbol before it. One is drawn (fair) and saved as `prev_obs`, but never
   shown, so the first light of a run cannot be predicted.
 - **Runs are separated** by a page: "Machine 1 of 3 is done! ... The next machine is a new one."
-- **A trial**: the symbol appears and stays; the key press darkens the chosen side; the light turns on for
-  900 ms (a correct prediction shows a coin, which leaves in the last 400 ms); the machine is blank for 100 ms.
+- **A trial**: the symbol appears and stays; the key press darkens the chosen side; a signal runs for 300 ms
+  from the screen along a wire to the light that will turn on (the symbol pulses, the wire fills); the light is
+  on for 900 ms (a correct prediction shows a coin, which leaves in the last 400 ms); the machine is blank for
+  100 ms.
 - **Instructions**: two practice rounds in which the light follows the choice (the first correct, the second
   wrong), one with each symbol. The coin of the first one counts: the bonus is 1 cent plus 1 cent per correct
-  prediction.
+  prediction. The participant is then told that "the symbols can give you clues about which light will turn on",
+  and nothing else about the task.
 
 Flow: browser check (window of 850 x 650, no phones), consent, instructions, warning not to refresh, the 3 runs,
 survey, upload, last page.
@@ -135,6 +138,9 @@ Not discussed. Change them in `js/config.js` if they are wrong.
   that the next machine is a new one. The change between the blocks of a run is not announced.
 - **The chosen side turns dark gray**, not blue as in `prediction-experiment-main`, because blue is the colour of
   a symbol.
-- **Timing** is that of `prediction-experiment-main` (500 + 400 + 100 ms after the key press).
+- **Timing** is that of `prediction-experiment-main` (500 + 400 + 100 ms), after the 300 ms of the signal.
+- **The screen is wired to the lights**, and the signal has the colour of the light, not of the symbol: it says
+  that the screen drives the lights, without pointing at the symbol of this round more than at the one before.
+  The clue sentence says "can": on a `merge` machine the symbols tell nothing.
 - **Nothing is counterbalanced by hand.** The symbols, the lights and the levels are symmetric in the task space,
   and the levels are assigned at random.

@@ -74,7 +74,7 @@ kbd {
 
 .bonus { position: absolute; left: 10px; top: 10px; font-size: 20px; line-height: 28px; font-weight: bold; }
 
-.machine { display: flex; justify-content: center; align-items: center; gap: 40px; height: 240px; margin-top: 120px; }
+.machine { display: flex; justify-content: center; align-items: center; height: 240px; margin-top: 130px; }
 
 .light {
   position: relative;
@@ -108,6 +108,15 @@ kbd {
 }
 .screen svg { width: 130px; height: 130px; }
 
+/* the wires from the screen to the lights. The signal (--signal: its duration) fills a wire from the screen outwards */
+.wire { position: relative; width: 60px; height: 14px; background: #4b5563; }
+.wire > div { position: absolute; inset: 3px 0; background: #fde047; transform: scaleX(0); }
+.wire[data-side="left"] > div { transform-origin: right; }
+.wire[data-side="right"] > div { transform-origin: left; }
+.wire.signal > div { transform: scaleX(1); transition: transform var(--signal, 300ms) linear; }
+.screen.signal { border-color: #eab308; }
+.screen.signal svg { animation: pulse var(--signal, 300ms) ease-out both; }
+
 /* text of the instructions, over the stage */
 .prompt {
   position: absolute;
@@ -130,6 +139,7 @@ kbd {
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes fade-out-up { from { opacity: 1; } to { opacity: 0; transform: translate3d(0, -100%, 0); } }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 40% { transform: scale(1.12); } }
 
 /* ---------- pages around the game ---------- */
 
