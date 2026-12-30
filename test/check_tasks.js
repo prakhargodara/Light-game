@@ -37,6 +37,15 @@ sessions.forEach((s) => { orders[s.order.join(' ')] = (orders[s.order.join(' ')]
 check('the 6 orders of the runs are equally likely',
   Object.keys(orders).length === 6 && Object.values(orders).every(k => near(k, N, 1 / 6)),
   Object.values(orders).map(k => fmt(k / N)).join(' '))
+const colorNames = Object.keys(CONFIG.machineColors)
+check('every run of a session has its own machine colour',
+  sessions.every(s => s.colors.length === s.runs.length && new Set(s.colors).size === s.colors.length && s.colors.every(c => colorNames.includes(c))))
+const firstColor = colorNames.map(c => sessions.filter(s => s.colors[0] === c).length)
+check('the colour of the first machine: all equally likely',
+  firstColor.every(k => near(k, N, 1 / colorNames.length)), colorNames.map((c, i) => `${c} ${fmt(firstColor[i] / N)}`).join(', '))
+const noColors = { ...CONFIG, machineColors: { a: {}, b: {}, c: {}, d: {} } }
+check('the colours do not change the trials of a seed',
+  [5, 6, 7].every(seed => same(makeSession(seed, CONFIG).runs, makeSession(seed, noColors).runs)))
 check('a run is 2 blocks of blockTrials trials',
   runs.every(run => run.blocks.length === 2 && run.trials.length === 2 * CONFIG.blockTrials
     && run.trials.every((t, i) => t.block === Math.floor(i / CONFIG.blockTrials) && t.trialInBlock === i % CONFIG.blockTrials)))

@@ -73,9 +73,11 @@ kbd {
 .stage.fade-out { animation: fade-out 1000ms both; }
 
 .bonus { position: absolute; left: 10px; top: 10px; font-size: 20px; line-height: 28px; font-weight: bold; }
+.counter { position: absolute; right: 10px; top: 10px; font-size: 20px; line-height: 28px; font-weight: bold; }
 
 .machine { display: flex; flex-direction: column; align-items: center; margin-top: 150px; }
-.modules { display: flex; justify-content: center; align-items: center; gap: 40px; }
+/* --frame and --panel: the colours of this machine (the practice machine is gray) */
+.modules { display: flex; justify-content: center; align-items: center; gap: 24px; }
 
 .light {
   position: relative;
@@ -98,30 +100,34 @@ kbd {
 .light.coin-out .coin { animation: fade-out-up 430ms both; }
 
 .screen {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 170px;
-  height: 170px;
-  border: 6px solid #4b5563;
+  position: relative;
+  width: 342px;
+  height: 108px;
+  border: 6px solid var(--frame, #4b5563);
   border-radius: 12px;
   background: #ffffff;
+  overflow: hidden;
 }
-.screen svg { width: 130px; height: 130px; }
+/* the tape: the last symbols in a row that ends at the right edge of the screen. --slot: the width of a place.
+   `enter` (--enter: its duration): the tape comes one place from the right, its oldest symbol leaves on the left */
+.tape { position: absolute; top: 0; bottom: 0; right: 0; display: flex; }
+.tape.enter { animation: tape-enter var(--enter, 250ms) ease-out both; }
+.slot { display: flex; justify-content: center; align-items: center; width: var(--slot); }
+.slot svg { width: min(calc(var(--slot) - 6px), 84px); aspect-ratio: 1; }
 
 /* the base: the screen and the lights are plugged into it. The signal (--signal: its duration) turns the gears,
    and in its second half fills a wire from the gears to a light */
-.base { display: block; width: 650px; height: 124px; overflow: visible; }
-.base .panel { fill: #e5e7eb; stroke: #4b5563; stroke-width: 4; }
-.base .wire { fill: none; stroke: #4b5563; stroke-width: 12; }
+.base { display: block; width: 790px; height: 124px; overflow: visible; }
+.base .panel { fill: var(--panel, #e5e7eb); stroke: var(--frame, #4b5563); stroke-width: 4; }
+.base .wire { fill: none; stroke: var(--frame, #4b5563); stroke-width: 12; }
 .base .signal-wire { fill: none; stroke: #fde047; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .base .signal-wire.signal {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset calc(var(--signal, 500ms) * 0.5) linear calc(var(--signal, 500ms) * 0.5);
 }
-.base .gearbox { fill: #4b5563; }
-.base .gear { fill: #d1d5db; transform-box: fill-box; transform-origin: center; }
-.base .gear circle { fill: #4b5563; }
+.base .gearbox { fill: var(--frame, #4b5563); }
+.base .gear { fill: var(--panel, #d1d5db); transform-box: fill-box; transform-origin: center; }
+.base .gear circle { fill: var(--frame, #4b5563); }
 .machine.signal .gear-a { animation: turn-a var(--signal, 500ms) ease-in-out both; }
 .machine.signal .gear-b { animation: turn-b var(--signal, 500ms) ease-in-out both; }
 
@@ -147,6 +153,7 @@ kbd {
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes fade-out-up { from { opacity: 1; } to { opacity: 0; transform: translate3d(0, -100%, 0); } }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes tape-enter { from { transform: translateX(var(--slot)); } }
 @keyframes turn-a { to { transform: rotate(120deg); } }    /* 4 teeth of 12 */
 @keyframes turn-b { to { transform: rotate(-180deg); } }   /* 4 teeth of 8 */
 

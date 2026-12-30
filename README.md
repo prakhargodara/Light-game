@@ -47,15 +47,20 @@ break and no signal between them. The type says what changes at the second block
   shown, so the first light of a run cannot be predicted.
 - **Runs are separated** by a page: "Machine 1 of 3 is done! ... The next machine is a new one."
 - **The machine**: the screen and the two lights are plugged into one base, which holds the mechanism (two
-  gears). Wires run from the gears to the lights, and from the screen into the gears.
-- **A trial**: the symbol appears and stays; the key press darkens the chosen side; for 500 ms the gears turn
-  (a third of a turn of the large one), and in the second half of it a signal runs from them along a wire to the
-  light that will turn on; the light is on for 900 ms (a correct prediction shows a coin, which leaves in the
-  last 400 ms); the machine is blank for 100 ms.
+  gears). Wires run from the gears to the lights, and from the screen into the gears. The machine of each run
+  has its own colour (violet, green, orange, in random order: `machine_color`); the practice machine is gray.
+- **The screen is a tape** of the last 5 symbols of the run (`tapeLength`), all of the same size, the newest on
+  the right. It starts empty with every machine and is never cleared within a run.
+- **A round counter** ("Round 12 of 100") is in the top right corner. It counts within the machine.
+- **A trial**: the tape moves one place to the left in 250 ms: the new symbol comes in on the right, the oldest
+  leaves on the left. The keys are open from the start of this move. The key press darkens the chosen side; for
+  500 ms the gears turn (a third of a turn of the large one), and in the second half of it a signal runs from
+  them along a wire to the light that will turn on; the light is on for 900 ms (a correct prediction shows a
+  coin, which leaves in the last 400 ms); 100 ms later the next symbol comes in.
 - **Instructions**: two practice rounds in which the light follows the choice (the first correct, the second
   wrong), one with each symbol. The coin of the first one counts: the bonus is 1 cent plus 1 cent per correct
-  prediction. The participant is then told that "the symbols can give you clues about which light will turn on",
-  and nothing else about the task.
+  prediction. The participant is then told that "the symbols can give you clues about which light will turn on"
+  and that the screen keeps the last 5 symbols, and nothing else about the task.
 
 Flow: browser check (window of 850 x 650, no phones), consent, instructions, warning not to refresh, the 3 runs,
 survey, upload, last page.
@@ -88,6 +93,7 @@ One csv per participant, one row per page or round. The rounds of the task are t
 | `bonus_points` | coins at the end, the practice coin included |
 | `run`, `block`, `trial`, `trial_in_run`, `trial_in_block` | position of the round |
 | `run_type` | `representation`, `reward` or `observation` |
+| `machine_color` | the colour of the machine of this run: `violet`, `green` or `orange` |
 | `task`, `partition` | the task of the block, and the label of the set of each cell 00, 01, 10, 11 |
 | `p_right_00`, `p_right_01`, `p_right_10`, `p_right_11` | P(right light) of each cell (written o_{t-1} o_t) in this block |
 | `p_switch` | P(symbol differs from the one before) in this block |
@@ -96,7 +102,7 @@ One csv per participant, one row per page or round. The rounds of the task are t
 | `light` | the light that turned on: `left` or `right` |
 | `choice`, `key` | the predicted light, and the key pressed |
 | `correct` | `choice == light` |
-| `rt` | ms from the symbol to the key press |
+| `rt` | ms to the key press, from the moment the new symbol starts to come in (it is in place 250 ms later) |
 | `bonus` | coins after this round |
 | `time_elapsed` | ms from the start of the study to the end of the row |
 | `phase`, `mode`, `page`, `trial_type` | what the row is. `phase`: `instructions` or `main`; `mode`: `round` or `page` |
@@ -144,7 +150,11 @@ Not discussed. Change them in `js/config.js` if they are wrong.
 - **The signal starts at the gears, not at the symbol.** The screen is wired into the same mechanism as the
   lights, but nothing moves from the symbol to the light: the picture says that the symbols and the lights
   belong to one mechanism, without saying that the symbol of this round is what turns the light on. The gears
-  look the same after every turn, so they show no state. Symbols of earlier rounds are not shown.
+  look the same after every turn, so they show no state.
+- **The tape shows what was shown, and no more.** All its symbols have the same size, and none is marked. The
+  symbol drawn before the first trial of a run (`prev_obs` of that trial) is not on it.
+- **The colours of the machines are drawn at random** for each participant, after the trials: `makeSession` gives
+  the same trials for a seed as it did without colours.
 - **The clue sentence says "can"**: on a `merge` machine the symbols tell nothing.
 - **Nothing is counterbalanced by hand.** The symbols, the lights and the levels are symmetric in the task space,
   and the levels are assigned at random.

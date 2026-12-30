@@ -107,20 +107,24 @@ const consent = {
 
 // ---------- instructions ----------
 
+// history: the symbols on the tape of the practice machine
 const page = (prompt, options = {}) => ({
   type: jsPsychMachine,
   mode: 'page',
   prompt,
+  slots: config.tapeLength,
   data: { phase: 'instructions' },
   ...options,
 })
 
 // a round in which the light follows the choice
-const practice = (prompt, symbol, forced) => ({
+const practice = (prompt, symbol, forced, history) => ({
   type: jsPsychMachine,
   prompt,
   symbol,
   forced,
+  history,
+  slots: config.tapeLength,
   keys: config.keys,
   timing: { ...config.timing, signal: 2 * config.timing.signal, feedbackIn: 1000 },   // slower, to be seen
   data: { phase: 'instructions' },
@@ -137,21 +141,22 @@ const instructions = [
     on_start: () => { if (!debug) window.addEventListener('beforeunload', warnOnLeave) },
   }),
   practice(
-    `This machine shows a symbol, then turns on one of its lights.<br>
+    `This machine shows a new symbol, then turns on one of its lights.<br>
      Guess which light: left ${key('left')} or right ${key('right')}`,
-    practiceSymbols[0], 'correct',
+    practiceSymbols[0], 'correct', [],
   ),
-  page('You guessed the light and found a coin!', { delay: 1000 }),
-  page(`Each coin is worth <span class="green">${pointValue}!</span>`, { delay: 1000, arrow: true }),
-  practice(`Try again! (${key('left')} or ${key('right')})`, practiceSymbols[1], 'incorrect'),
-  page('Dang, wrong light...', { delay: 1000 }),
+  page('You guessed the light and found a coin!', { delay: 1000, history: practiceSymbols.slice(0, 1) }),
+  page(`Each coin is worth <span class="green">${pointValue}!</span>`, { delay: 1000, arrow: true, history: practiceSymbols.slice(0, 1) }),
+  practice(`Try again! (${key('left')} or ${key('right')})`, practiceSymbols[1], 'incorrect', practiceSymbols.slice(0, 1)),
+  page('Dang, wrong light...', { delay: 1000, history: practiceSymbols }),
   page(
     `But you don't have to guess blindly:<br>
      the symbols can give you <span class="green">clues</span> about which light will turn on.`,
-    { delay: 2000 },
+    { delay: 2000, history: practiceSymbols },
   ),
   page(
-    `That's it! On each round, the machine shows a symbol and then turns on one of its lights.
+    `That's it! On each round, a new symbol comes in from the right, and the machine then turns on one of its
+     lights. The screen keeps the last ${config.tapeLength} symbols.
      The symbols can give you clues about which light it will be.
      If you guess the light, you get ${pointValue}!
      <br><br>
@@ -173,10 +178,19 @@ const noReturn = htmlPage('warning', ['btn-red'], {
 
 // ---------- the runs ----------
 
+// what the machine of run r shows when `shown` trials of the run have come: its tape, its counter, its colour
+const machineOf = (run, r, shown) => ({
+  history: run.trials.slice(Math.max(0, shown - config.tapeLength), shown).map(t => SYMBOLS[t.obs]),
+  slots: config.tapeLength,
+  counter: `Round ${Math.min(shown + 1, runTrials)} of ${runTrials}`,
+  color: config.machineColors[session.colors[r]],
+})
+
 const round = (run, r, trial, i) => {
   const block = run.blocks[trial.block]
   return {
     type: jsPsychMachine,
+    ...machineOf(run, r, i),
     symbol: SYMBOLS[trial.obs],
     light: SIDES[trial.light],
     keys: config.keys,
@@ -185,6 +199,7 @@ const round = (run, r, trial, i) => {
       phase: 'main',
       run: r,                                   // all counts start at 0
       run_type: run.type,
+      machine_color: session.colors[r],
       block: trial.block,
       trial: r * runTrials + i,
       trial_in_run: i,
@@ -204,9 +219,10 @@ const round = (run, r, trial, i) => {
   }
 }
 
-const fade = (direction, duration) => ({
+const fade = (direction, duration, run, r) => ({
   type: jsPsychMachine,
   mode: 'page',
+  ...machineOf(run, r, direction === 'in' ? 0 : run.trials.length),
   fade: direction,
   duration,
   data: { phase: 'main' },
@@ -223,9 +239,9 @@ const rest = r => htmlPage('rest', ['btn-primary'], {
 })
 
 const runs = session.runs.flatMap((run, r) => [
-  fade('in', 1000),
+  fade('in', 1000, run, r),
   ...run.trials.map((trial, i) => round(run, r, trial, i)),
-  fade('out', 1500),
+  fade('out', 1500, run, r),
   ...(r < nRuns - 1 ? [rest(r)] : []),
 ])
 

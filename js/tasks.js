@@ -106,6 +106,7 @@ const checkConfig = (config) => {
     if (new Set(config.levels[n]).size !== config.levels[n].length) throw new Error(`levels[${n}] must hold different probabilities`)
     if (config.levels[n].includes(0.5)) throw new Error(`levels[${n}]: 0.5 does not change in the reward run`)
   })
+  if (Object.keys(config.machineColors).length < config.runTypes.length) throw new Error('machineColors: one colour per run')
   if (!Array.isArray(config.pSwitchChanged) || !config.pSwitchChanged.length || config.pSwitchChanged.includes(config.pSwitch)) {
     throw new Error('pSwitchChanged must list values other than pSwitch')
   }
@@ -122,7 +123,10 @@ const makeSession = (seed, config) => {
   const rng = makeRng(seed)
   const order = shuffled(config.runTypes, rng)
   const tasks = drawTasks(order, config, rng)
-  return { seed, order, runs: order.map((type, r) => makeRun(type, tasks[r], config, rng)) }
+  const runs = order.map((type, r) => makeRun(type, tasks[r], config, rng))
+  // the colour of the machine of each run. Drawn last: the trials of a seed do not depend on the colours
+  const colors = shuffled(Object.keys(config.machineColors), rng).slice(0, order.length)
+  return { seed, order, colors, runs }
 }
 
 if (typeof module !== 'undefined') module.exports = { makeRng, makeSession }

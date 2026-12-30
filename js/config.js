@@ -1,6 +1,6 @@
 // Every parameter of the experiment. The other files read them from here.
 const CONFIG = {
-  version: 'v6',              // saved with every row of the data; change it when the design changes
+  version: 'v7',              // saved with every row of the data; change it when the design changes
 
   // ---- task space: the one of tasks.py, without its task `separate` (one probability per cell) ----
   // A symbol is 0 (blue circle) or 1 (red triangle). The probability that the RIGHT light turns on depends on
@@ -37,12 +37,20 @@ const CONFIG = {
 
   // ---- trial ----
   keys: { left: 'f', right: 'j' },
-  timing: {                   // ms, as in prediction-experiment-main, plus the signal
+  tapeLength: 5,              // the screen shows the last symbols of the run as a tape, the newest on the right
+  machineColors: {            // one per run, in random order: css colours of the frame and of the panel. Not blue,
+                              // red or yellow, the colours of the symbols and of the lit lamp. Practice: gray
+    violet: { frame: '#6d28d9', panel: '#ede9fe' },
+    green:  { frame: '#15803d', panel: '#dcfce7' },
+    orange: { frame: '#c2410c', panel: '#ffedd5' },
+  },
+  timing: {                   // ms, as in prediction-experiment-main, plus the tape and the signal
+    enter: 250,               // the tape moves: the new symbol comes in. The keys are open from its start
     selection: 0,             // choice shown alone
     signal: 500,              // the gears turn; in the second half the signal runs from them to the light
     feedbackIn: 500,          // light on
     feedbackOut: 400,         // light on, coin leaves
-    wait: 100,                // machine blank before the next symbol
+    wait: 100,                // light off before the next symbol
   },
   centsPerPoint: 1,           // bonus for a correct prediction
 
